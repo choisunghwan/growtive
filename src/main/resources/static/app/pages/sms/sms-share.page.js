@@ -4,6 +4,8 @@
 
 import { escapeHtml } from '../../ui/modal.js';
 
+const SMS_INPUT_ENABLED = false; // ledger.page.js 와 같이 맞추기
+
 export default function SmsSharePage() {
     const params = new URLSearchParams(location.hash.split('?')[1] || '');
     const text = params.get('text') || '';
@@ -22,6 +24,8 @@ export default function SmsSharePage() {
         },
 
         async onMounted() {
+            // 카드 문자 입력 기능을 잠시 숨김 → 공유로 들어와도 캘린더로만 이동
+            if (!SMS_INPUT_ENABLED) { location.replace('#/calendar'); return; }
             const msg = document.getElementById('smsShareMsg');
             if (!text.trim()) {
                 msg.textContent = '공유받은 내용이 없어요.';

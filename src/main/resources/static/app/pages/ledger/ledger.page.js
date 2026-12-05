@@ -10,6 +10,8 @@ import { escapeHtml as esc, openModal } from '../../ui/modal.js';
 
 // 📷 영수증으로 채우기: 인식이 기대만큼 정확하지 않아 잠시 숨김 (코드는 남겨둠, true로 바꾸면 다시 보임)
 const RECEIPT_ENABLED = false;
+// 📩 카드 문자 입력(붙여넣기·확인 대기함·공유하기): 잠시 숨김 (코드·저장된 데이터는 그대로, true로 바꾸면 다시 보임)
+const SMS_INPUT_ENABLED = false;
 
 const EXPENSE_CATEGORIES = ['식비', '교통', '카페', '쇼핑', '월세', '주거통신', '의료', '문화', '기타'];
 const INCOME_CATEGORIES = ['월급', '부수입', '용돈', '이자/배당', '기타'];
@@ -582,7 +584,7 @@ export default function LedgerPage(options = {}) {
         render() {
             return `
             <section class="ledger-page">
-                ${isShared ? '' : '<div class="sms-inbox-banner" id="smsInboxBanner" role="status" hidden></div>'}
+                ${isShared || !SMS_INPUT_ENABLED ? '' : '<div class="sms-inbox-banner" id="smsInboxBanner" role="status" hidden></div>'}
                 ${isShared ? `
                 <div class="settle-bar" id="settleBar" hidden>
                     <div class="settle-bar-text">
@@ -634,7 +636,7 @@ export default function LedgerPage(options = {}) {
                         <div id="entryFormWrap" style="display:none;">
                             <div id="entryFormArea">${isSchedule() ? eventFormHtml() : moneyFormHtml()}</div>
                         </div>
-                        ${isShared ? '' : `<button type="button" class="sms-paste-link" id="smsPasteBtn"${isSchedule() ? ' hidden' : ''}>📋 카드 문자 붙여넣기</button>`}
+                        ${isShared || !SMS_INPUT_ENABLED ? '' : `<button type="button" class="sms-paste-link" id="smsPasteBtn"${isSchedule() ? ' hidden' : ''}>📋 카드 문자 붙여넣기</button>`}
                     </div>
                 </div>
             </section>`;
@@ -1492,7 +1494,7 @@ export default function LedgerPage(options = {}) {
             await refresh();
 
             /* ---------------- 📩 카드 문자 확인 대기함 (내 캘린더만) ---------------- */
-            if (!isShared) {
+            if (!isShared && SMS_INPUT_ENABLED) {
                 const smsWon = (n) => `${Number(n || 0).toLocaleString('ko-KR')}원`;
                 const mdOf = (d) => d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : '';
 

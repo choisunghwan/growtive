@@ -47,6 +47,9 @@ public class SmsController {
     private final DailyTransactionMapper transactionMapper;
     private final ObjectMapper objectMapper;
 
+    @org.springframework.beans.factory.annotation.Value("${sms.inbound.enabled:false}")
+    private boolean inboundEnabled;
+
     private Long getUserId(HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
         if (userId == null) throw new UnauthorizedException("로그인이 필요합니다.");
@@ -111,6 +114,8 @@ public class SmsController {
                                        @RequestHeader(value = "X-GrowTive-Key", required = false) String headerKey,
                                        @RequestBody(required = false) String body,
                                        HttpServletRequest request) {
+        // 기능을 숨긴 동안에는 받지 않음 (이미 만든 키·받은 문자는 그대로) — application.properties sms.inbound.enabled
+        if (!inboundEnabled) return Map.of("result", "disabled");
         String k = headerKey != null && !headerKey.isBlank() ? headerKey.trim() : (key == null ? null : key.trim());
         if (k == null || k.isEmpty()) throw new UnauthorizedException("연결 키가 없습니다.");
         Map<String, Object> link = mapper.findLinkByHash(sha256(k));
@@ -255,6 +260,7 @@ public class SmsController {
     @PostMapping("/inbox/paste")
     public Map<String, Object> paste(@RequestBody PasteRequest req, HttpSession session) {
         Long userId = getUserId(session);
+        if (!inboundEnabled) throw new BadRequestException("지금은 쓸 수 없는 기능이에요.");
         if (req.getText() == null || req.getText().isBlank()) throw new BadRequestException("문자 내용을 붙여넣어주세요.");
         if (req.getText().length() > 20000) throw new BadRequestException("한 번에 붙여넣을 수 있는 양을 넘었어요.");
         String[] parts = req.getText().replace("\r", "").split("\\n\\s*\\n\\s*\\n|(?=\\[Web발신])");
