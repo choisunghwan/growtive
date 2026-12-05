@@ -2,6 +2,9 @@ import authStore from '../../store/authStore.js';
 import { escapeHtml, openModal } from '../../ui/modal.js';
 import { renderUserPanel } from '../../ui/topbar-user.js';
 import { renderSharedMenu } from '../../ui/shared-menu.js';
+// 📲 카드 문자 자동 입력(단축어·MacroDroid): 잠시 숨김 (서버 기능·저장된 데이터는 그대로, true로 바꾸면 다시 보임)
+const SMS_AUTO_ENABLED = false;
+
 import { initTopbarSalaryTicker } from '../../ui/salary-ticker.js';
 import { hasPayRule, payPeriod, formatPayday } from '../../core/payday.js';
 
@@ -104,11 +107,13 @@ export default function MyPage() {
                     <div id="workScheduleStatus" style="margin-top:8px; font-size:13px; color:var(--text-muted);"></div>
                 </div>
 
+                ${SMS_AUTO_ENABLED ? `
                 <div class="card" style="margin-top:20px;">
                     <h3>📲 카드 문자 자동 입력</h3>
                     <p class="subtitle" style="margin-top:6px;">카드 결제 문자를 받으면 내 가계부에 자동으로 넣어요. 아이폰은 '단축어', 안드로이드는 'MacroDroid' 앱에서 한 번만 설정하면 돼요.</p>
                     <div id="smsLinkArea" class="sms-link" style="margin-top:14px; max-width:520px;"><div class="hint">불러오는 중…</div></div>
                 </div>
+                ` : ''}
             </section>`;
         },
 
@@ -453,7 +458,7 @@ export default function MyPage() {
             renderInfo();
             renderAccountLink();
             await loadWorkSchedule();
-            await renderSmsLink();
+            if (SMS_AUTO_ENABLED) await renderSmsLink();
 
             const hashParams = new URLSearchParams(location.hash.split('?')[1] || '');
             if (hashParams.get('linked') === '1') {

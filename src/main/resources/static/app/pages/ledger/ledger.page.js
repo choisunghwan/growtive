@@ -8,6 +8,9 @@ import { HOLIDAYS } from '../../core/holidays.js';
 import { initTopbarSalaryTicker } from '../../ui/salary-ticker.js';
 import { escapeHtml as esc, openModal } from '../../ui/modal.js';
 
+// 📷 영수증으로 채우기: 인식이 기대만큼 정확하지 않아 잠시 숨김 (코드는 남겨둠, true로 바꾸면 다시 보임)
+const RECEIPT_ENABLED = false;
+
 const EXPENSE_CATEGORIES = ['식비', '교통', '카페', '쇼핑', '월세', '주거통신', '의료', '문화', '기타'];
 const INCOME_CATEGORIES = ['월급', '부수입', '용돈', '이자/배당', '기타'];
 
@@ -523,11 +526,13 @@ export default function LedgerPage(options = {}) {
     function moneyFormHtml() {
         return `
             <form id="txForm" class="form">
+                ${RECEIPT_ENABLED ? `
                 <div class="receipt-row">
                     <button type="button" class="btn btn-ghost btn-sm" id="txReceiptBtn">📷 영수증으로 채우기</button>
                     <input type="file" id="txReceiptInput" accept="image/*" hidden>
                     <span class="hint receipt-msg" id="txReceiptMsg" role="status"></span>
                 </div>
+                ` : ''}
                 <div class="btn-row">
                     <label><input type="radio" name="txType" value="EXPENSE" checked> 지출</label>
                     <label><input type="radio" name="txType" value="INCOME"> 수입</label>
@@ -1222,8 +1227,8 @@ export default function LedgerPage(options = {}) {
                 $('txAmount').addEventListener('input', () => formatAmountInput($('txAmount')));
 
                 // 📷 영수증으로 채우기 — 휴대폰 안에서만 읽고 사진은 바로 버림 (서버로 보내지 않음)
-                $('txReceiptBtn').addEventListener('click', () => $('txReceiptInput').click());
-                $('txReceiptInput').addEventListener('change', async () => {
+                $('txReceiptBtn')?.addEventListener('click', () => $('txReceiptInput').click());
+                $('txReceiptInput')?.addEventListener('change', async () => {
                     const input = $('txReceiptInput');
                     const file = input.files?.[0];
                     input.value = ''; // 고른 사진을 붙잡아 두지 않음
